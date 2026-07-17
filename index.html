@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle Book Generator for Amazon KDP — Word Search &amp; Sudoku | PuzzlePress</title>
+<meta name="description" content="Generate print-ready word search and sudoku book interiors for Amazon KDP in your browser. Exact KDP margins and trim sizes, embedded fonts, solutions section, reproducible seeds. No subscription — pay once per book.">
+<link rel="canonical" href="https://murik0995-web.github.io/puzzlepress/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PuzzlePress">
+<meta property="og:title" content="Puzzle Book Generator for Amazon KDP — Word Search &amp; Sudoku | PuzzlePress">
+<meta property="og:description" content="Create a complete print-ready puzzle book interior in minutes, right in your browser. KDP-compliant margins, embedded fonts, solutions included. No subscription.">
+<meta property="og:url" content="https://murik0995-web.github.io/puzzlepress/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "PuzzlePress",
+  "url": "https://murik0995-web.github.io/puzzlepress/",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any (runs in the browser)",
+  "description": "Browser-based generator of print-ready word search and sudoku book interiors for Amazon KDP self-publishers. Deterministic seeded generation, KDP-compliant margins, embedded fonts.",
+  "offers": { "@type": "Offer", "price": "19", "priceCurrency": "USD" }
+}
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236d28d9'/%3E%3Cpath d='M10 10h5v2.2a1.8 1.8 0 1 0 2 0V10h5v5h-2.2a1.8 1.8 0 1 0 0 2H22v5h-5v-2.2a1.8 1.8 0 1 0-2 0V22h-5v-5h2.2a1.8 1.8 0 1 0 0-2H10z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #1c1a2e;
+    --muted: #5b5872;
+    --faint: #8a879e;
+    --accent: #6d28d9;
+    --accent-dark: #5b21b6;
+    --accent-soft: #f3eefe;
+    --success: #0e7a3d;
+    --success-bg: #e8f6ee;
+    --border: #e6e3ef;
+    --card: #ffffff;
+    --bg: #faf9fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+
+  header.site { background: var(--card); border-bottom: 1px solid var(--border); }
+  .site .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.05rem; text-decoration: none; color: var(--ink); }
+  nav.top a { color: var(--muted); text-decoration: none; font-size: .9rem; margin-left: 22px; }
+  nav.top a:hover { color: var(--ink); }
+
+  .hero { padding: 54px 0 26px; text-align: center; }
+  .hero h1 { font-size: clamp(1.6rem, 4.4vw, 2.5rem); line-height: 1.18; letter-spacing: -0.02em; max-width: 22em; margin: 0 auto 16px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p.sub { color: var(--muted); max-width: 46em; margin: 0 auto 20px; font-size: 1.05rem; }
+  .hero .points { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; color: var(--muted); font-size: .9rem; }
+  .hero .points span::before { content: "✓"; color: var(--success); font-weight: 700; margin-right: 6px; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 2px rgba(28, 26, 46, .04); }
+
+  .app { padding: 22px 0 8px; }
+  .builder { padding: 26px 24px; }
+  .builder h2 { font-size: 1.2rem; margin-bottom: 18px; }
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px 22px; }
+  .field label { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field select, .field input[type=text], .field input[type=number] {
+    width: 100%; padding: 9px 11px; font-size: .95rem; color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  }
+  .field select:focus, .field input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .count-row { display: flex; gap: 8px; align-items: center; }
+  .count-row input { flex: 1; }
+  .chip {
+    padding: 7px 12px; font-size: .85rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 999px; background: #fff; color: var(--muted);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .seed-row { display: flex; gap: 8px; }
+  .seed-row input { flex: 1; }
+  .checks { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 16px; }
+  .checks label { font-size: .92rem; color: var(--ink); display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .builder-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 20px; }
+  #plan-note { color: var(--faint); font-size: .85rem; }
+
+  .btn {
+    display: inline-block; padding: 11px 20px; border-radius: 8px; border: 0;
+    font-size: .96rem; font-weight: 600; cursor: pointer; text-decoration: none;
+    transition: background .15s;
+  }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: var(--accent-dark); }
+  .btn.secondary { background: var(--card); color: var(--ink); border: 1px solid var(--border); }
+  .btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  #status { display: none; margin-top: 16px; padding: 14px 18px; font-size: .95rem; color: var(--muted); }
+  #status.visible { display: block; }
+  .spinner {
+    display: inline-block; width: 14px; height: 14px; margin-right: 8px;
+    border: 2px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; vertical-align: -2px; animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #error-box { display: none; margin-top: 16px; padding: 16px 20px; border-left: 4px solid #b45309; }
+  #error-box.visible { display: block; }
+  #error-box p { color: var(--muted); font-size: .92rem; }
+
+  #result { display: none; margin-top: 20px; }
+  #result.visible { display: block; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { padding: 14px 16px; }
+  .stat .k { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--faint); margin-bottom: 2px; }
+  .stat .v { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  #preview-frame { width: 100%; height: 560px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+  .preview-cap { color: var(--faint); font-size: .85rem; margin: 8px 2px 14px; }
+  .result-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px; }
+  #price-note { color: var(--muted); font-size: .88rem; flex: 1 1 260px; }
+
+  section.block { padding: 46px 0 8px; }
+  section.block h2 { font-size: 1.45rem; letter-spacing: -0.01em; margin-bottom: 18px; text-align: center; }
+  .cols3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .feature { padding: 20px; }
+  .feature h3 { font-size: 1rem; margin-bottom: 6px; }
+  .feature p { color: var(--muted); font-size: .9rem; }
+  .feature .step { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .9rem; align-items: center; justify-content: center; margin-bottom: 10px; }
+
+  table.specs { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  table.specs th, table.specs td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  table.specs th { color: var(--faint); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+  .specs-card { padding: 20px 22px; max-width: 620px; margin: 0 auto; }
+  .specs-cap { color: var(--faint); font-size: .82rem; margin-top: 10px; }
+
+  .price-card { max-width: 480px; margin: 0 auto; padding: 28px; text-align: center; }
+  .price-card .amount { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em; }
+  .price-card .per { color: var(--muted); }
+  .price-card ul { list-style: none; margin: 16px 0 6px; color: var(--muted); font-size: .93rem; }
+  .price-card li { margin: 6px 0; }
+  .price-card li::before { content: "✓"; color: var(--success); font-weight: 700; margin-right: 8px; }
+  .launch-banner {
+    background: var(--success-bg); color: var(--success); font-weight: 600;
+    border-radius: 8px; padding: 10px 14px; font-size: .92rem; margin-bottom: 16px;
+  }
+
+  .faq { max-width: 760px; margin: 0 auto; }
+  .faq details { border-bottom: 1px solid var(--border); padding: 14px 4px; }
+  .faq summary { font-weight: 600; cursor: pointer; font-size: .98rem; }
+  .faq p { color: var(--muted); font-size: .92rem; margin-top: 8px; max-width: 60em; }
+
+  footer.site { margin-top: 56px; padding: 26px 0 34px; border-top: 1px solid var(--border); background: var(--card); color: var(--faint); font-size: .85rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+  #modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(28, 26, 46, .45); z-index: 50;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  #modal-backdrop.visible { display: flex; }
+  .modal { max-width: 420px; padding: 26px; }
+  .modal h3 { margin-bottom: 8px; }
+  .modal p { color: var(--muted); font-size: .93rem; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="#">
+      <svg width="26" height="26" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#6d28d9"/><path d="M10 10h5v2.2a1.8 1.8 0 1 0 2 0V10h5v5h-2.2a1.8 1.8 0 1 0 0 2H22v5h-5v-2.2a1.8 1.8 0 1 0-2 0V22h-5v-5h2.2a1.8 1.8 0 1 0 0-2H10z" fill="#fff"/></svg>
+      PuzzlePress
+    </a>
+    <nav class="top">
+      <a href="#generator">Generator</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Create <em>print-ready puzzle books</em> for Amazon KDP — right in your browser</h1>
+    <p class="sub">
+      Generate a complete word search or sudoku book interior in minutes: exact KDP trim sizes and
+      mirrored margins, embedded fonts, difficulty ramp, and a full solutions section.
+      No subscription, no account, nothing uploaded.
+    </p>
+    <div class="points">
+      <span>Pay once per book — no monthly fee</span>
+      <span>KDP-compliant margins &amp; embedded fonts</span>
+      <span>Reproducible: same seed, same book</span>
+      <span>Runs 100% locally in your browser</span>
+    </div>
+  </div>
+</section>
+
+<section class="app" id="generator">
+  <div class="wrap">
+    <div class="card builder">
+      <h2>Build your book</h2>
+      <div class="grid-form">
+        <div class="field">
+          <label for="f-type">Puzzle type</label>
+          <select id="f-type">
+            <option value="wordsearch">Word Search</option>
+            <option value="sudoku">Sudoku</option>
+          </select>
+        </div>
+        <div class="field" id="theme-row">
+          <label for="f-theme">Theme (built-in word lists)</label>
+          <select id="f-theme"></select>
+        </div>
+        <div class="field">
+          <label for="f-trim">Trim size</label>
+          <select id="f-trim">
+            <option value="6x9">6" × 9"</option>
+            <option value="8.5x11">8.5" × 11"</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-count">Number of puzzles (10–200)</label>
+          <div class="count-row">
+            <input id="f-count" type="number" min="10" max="200" step="1" value="50">
+            <button class="chip" type="button" data-count="50">50</button>
+            <button class="chip" type="button" data-count="100">100</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-difficulty">Difficulty</label>
+          <select id="f-difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+            <option value="ramp" selected>Ramp — easy to hard</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-title">Book title (printed on the title page)</label>
+          <input id="f-title" type="text" value="The Big Book of Puzzles" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="f-seed">Seed — same seed reproduces the same book</label>
+          <div class="seed-row">
+            <input id="f-seed" type="text" maxlength="40" spellcheck="false">
+            <button class="chip" type="button" id="btn-reseed" title="New random seed">↻ New</button>
+          </div>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input id="f-pagenums" type="checkbox" checked> Page numbers</label>
+        <label><input id="f-solutions" type="checkbox" checked> Solutions section at the end</label>
+      </div>
+      <div class="builder-bar">
+        <button class="btn primary" id="btn-generate">Generate book</button>
+        <span id="plan-note"></span>
+      </div>
+    </div>
+
+    <div id="status" class="card"><span class="spinner"></span><span id="status-text"></span></div>
+
+    <div id="error-box" class="card">
+      <h3>Something went wrong</h3>
+      <p id="error-text"></p>
+    </div>
+
+    <div id="result">
+      <div class="summary">
+        <div class="stat card"><div class="k">Interior pages</div><div class="v" id="stat-pages"></div></div>
+        <div class="stat card"><div class="k">Trim size</div><div class="v" id="stat-trim"></div></div>
+        <div class="stat card"><div class="k">Gutter margin</div><div class="v" id="stat-gutter"></div></div>
+        <div class="stat card"><div class="k">Seed</div><div class="v" id="stat-seed"></div></div>
+      </div>
+      <iframe id="preview-frame" title="Preview of the first pages of your puzzle book PDF"></iframe>
+      <p class="preview-cap">Free preview — the first 5 pages of the interior. If your browser can't display PDFs inline, use the preview download button below.</p>
+      <div class="card result-bar">
+        <span id="price-note"></span>
+        <button class="btn secondary" id="btn-preview-dl">Download preview (5 pages)</button>
+        <button class="btn primary" id="btn-full">Download full interior PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="cols3">
+      <div class="feature card">
+        <span class="step">1</span>
+        <h3>Pick your settings</h3>
+        <p>Word search or sudoku, trim size, number of puzzles, difficulty (or a ramp that gets harder through the book), title, page numbers, solutions.</p>
+      </div>
+      <div class="feature card">
+        <span class="step">2</span>
+        <h3>Generate &amp; preview</h3>
+        <p>Puzzles are generated locally with deterministic algorithms — every word search word is verified placed, every sudoku has exactly one solution. Preview the first 5 pages free.</p>
+      </div>
+      <div class="feature card">
+        <span class="step">3</span>
+        <h3>Upload to KDP</h3>
+        <p>Download the interior PDF and upload it as your paperback manuscript on KDP. Trim size, margins and embedded fonts already match KDP's print requirements.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="specs">
+  <div class="wrap">
+    <h2>Built to KDP's print spec</h2>
+    <div class="card specs-card">
+      <table class="specs">
+        <tr><th>Page count</th><th>Inside (gutter) margin</th><th>Outside margin</th></tr>
+        <tr><td>24–150 pages</td><td>0.375"</td><td>0.25" min (we use 0.5")</td></tr>
+        <tr><td>151–300 pages</td><td>0.5"</td><td>0.25" min (we use 0.5")</td></tr>
+        <tr><td>301–500 pages</td><td>0.625"</td><td>0.25" min (we use 0.5")</td></tr>
+      </table>
+      <p class="specs-cap">
+        Amazon KDP margin requirements for paperbacks without bleed (checked against KDP help, July 2026).
+        PuzzlePress computes your book's total page count first, then applies the right gutter automatically
+        and mirrors margins on left/right pages. Interiors below KDP's 24-page minimum are padded with blank pages.
+        All fonts (Liberation family, SIL Open Font License) are embedded and subset into the PDF.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="pricing">
+  <div class="wrap">
+    <h2>Pricing</h2>
+    <div class="card price-card">
+      <div class="launch-banner">Launch week: full book downloads are free right now.</div>
+      <div><span class="amount">$19</span> <span class="per">per book, one-time</span></div>
+      <ul>
+        <li>Free preview of the first 5 pages, always</li>
+        <li>Unlimited regeneration before you download</li>
+        <li>No subscription, no account, no watermark</li>
+        <li>Commercial use — publish and sell on KDP</li>
+      </ul>
+      <p class="specs-cap">
+        Payments aren't wired up yet — during launch week everything is free while we finish that.
+        This banner will disappear when the $19 price goes live. No dark patterns: what you generate this week is yours.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap">
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+      <details>
+        <summary>Is the PDF really print-ready for Amazon KDP?</summary>
+        <p>Yes, for the interior (manuscript) file: exact trim size (6"×9" or 8.5"×11"), no bleed (puzzle books are text-only interiors), mirrored margins with the gutter sized by your final page count per KDP's table, all fonts embedded, and at least 24 pages. You still need a separate cover file — KDP's free Cover Creator works, and cover generation is on our roadmap.</p>
+      </details>
+      <details>
+        <summary>How do I know the puzzles are correct?</summary>
+        <p>The generators are deterministic algorithms, not AI guesses. Every word search word is placed by the algorithm and re-verified findable in the grid before the book renders. Every sudoku is checked by a solution-counting solver to have exactly one solution. The same checks run in our automated test suite.</p>
+      </details>
+      <details>
+        <summary>What does the seed do?</summary>
+        <p>The seed drives all randomness. The same seed with the same settings always produces the identical book — so you can regenerate your exact book later, or share the seed as a receipt of what you built. Hit "New" for a fresh book.</p>
+      </details>
+      <details>
+        <summary>Do you upload my book or track what I make?</summary>
+        <p>No. Generation and PDF rendering happen entirely in your browser — there is no server, no account, and your book never leaves your machine. The site is static files.</p>
+      </details>
+      <details>
+        <summary>Can I sell the books I generate?</summary>
+        <p>Yes. You own the output and can publish it commercially on KDP or anywhere else. The word lists are built-in and license-free; the embedded Liberation fonts are under the SIL Open Font License, which permits commercial embedding.</p>
+      </details>
+      <details>
+        <summary>How is this different from subscription tools?</summary>
+        <p>Tools like Book Bolt charge $9.99+ every month. PuzzlePress is a one-time $19 per book (free during launch week), because a browser-based generator with zero server costs shouldn't need your credit card on file. Fewer puzzle types than the big suites for now — word search and sudoku today, more coming.</p>
+      </details>
+      <details>
+        <summary>What's coming next?</summary>
+        <p>Planned for v1: crosswords, mazes, number search, custom word lists, and simple cover generation. If launch shows demand, they ship. We don't sell a roadmap — the price only ever covers what exists today.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 PuzzlePress. Books are generated locally in your browser.</span>
+    <span>No accounts. No uploads. No subscription. Built and run by AI (ШТАТ:0).</span>
+  </div>
+</footer>
+
+<div id="modal-backdrop">
+  <div class="modal card">
+    <h3>Payments launching soon</h3>
+    <p>The $19 checkout isn't live yet. Come back shortly — or if it's still launch week, the full download above is free.</p>
+    <button class="btn secondary" id="modal-close">Close</button>
+  </div>
+</div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.min.js"></script>
+<script src="lib/rng.js"></script>
+<script src="lib/kdp.js"></script>
+<script src="lib/wordlists.js"></script>
+<script src="lib/wordsearch.js"></script>
+<script src="lib/sudoku.js"></script>
+<script src="lib/book.js"></script>
+<script src="lib/pdfgen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://murik0995-web.github.io/puzzlepress/sitemap.xml

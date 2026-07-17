@@ -1,0 +1,12 @@
+{
+  "name": "puzzlepress",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PuzzlePress — browser-based generator of print-ready word search and sudoku book interiors for Amazon KDP.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node tests/run.js",
+    "start": "npx serve -l 3000 ."
+  },
+  "license": "UNLICENSED"
+}
